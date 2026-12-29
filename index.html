@@ -4707,6 +4707,24 @@ let RSVP_DEADLINE = new Date('2027-01-09T00:00:00-06:00');
 const RSVP_ROJO = '#B4271A';
 const MSG_CERRADAS = 'Las confirmaciones de esta invitación ya están cerradas. Si necesitas un cambio, contacta a los novios.';
 
+/* Familias con hijos invitados: no ven el aviso "No Niños" (pedido de los novios).
+   Hay dos "Familia Medina": solo la de 4 pases lleva hijos, y se distingue por los pases del link. */
+const CON_NINOS_ID = [
+  '824683f8-9ed1-447d-98a4-9aad18ba1416', /* Porras Medina */
+  '7086a075-6e8a-49c0-aac1-756e523528cd', /* Medina (4 pases) */
+  'e660cd33-5e49-483e-b8cb-e416ae605dae', /* Quevedo Flores */
+  'eb45bb10-c1dd-42b6-9aaa-2c0692af62d5', /* Lacombe */
+  '8bd626ae-663a-4f8d-871d-30b4f3f94b55'  /* Martínez Moreno */
+];
+const CON_NINOS_NOMBRE = ['familia porras medina', 'familia quevedo flores', 'familia lacombe', 'familia martinez moreno', 'familia moreno'];
+function avisoNinos(nombreLink, pasesLink, id){
+  const n = String(nombreLink || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+  const lleva = n === 'familia medina' ? pasesLink >= 3
+    : CON_NINOS_NOMBRE.indexOf(n) >= 0 || CON_NINOS_ID.indexOf(id) >= 0;
+  const av = document.querySelector('#rsvp .rsvp-notice');
+  if (av) av.style.display = lleva ? 'none' : '';
+}
+
 /* Token ?i= del panel: base64url de "nombre|pases|menores" */
 function elyDecodeInvite(tok){
   try {
@@ -4924,6 +4942,8 @@ function pintarPara(){
   const no    = document.getElementById('rsvpBtnNo');
   if (!btn) return;
 
+  const _paraLink = _para, _pasesLink = _pases;
+  avisoNinos(_paraLink, _pasesLink);
   pintarPara();
   const numEl = document.getElementById('rsvpPasesNum');
   if (numEl) numEl.textContent = _pases;
@@ -4964,6 +4984,7 @@ function pintarPara(){
         cerrarRsvp('No encontramos tu invitación. Pide a los novios que te envíen tu enlace de nuevo.');
         return;
       }
+      avisoNinos(_paraLink, _pasesLink, d.id);
       if (d.nombre) { _para = String(d.nombre); pintarPara(); }
       const msgEl = document.getElementById('celMensaje');
       if (msgEl && d.mensaje) msgEl.value = d.mensaje;
