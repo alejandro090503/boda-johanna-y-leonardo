@@ -4707,7 +4707,7 @@ let RSVP_DEADLINE = new Date('2027-01-09T00:00:00-06:00');
 const RSVP_ROJO = '#B4271A';
 const MSG_CERRADAS = 'Las confirmaciones de esta invitación ya están cerradas. Si necesitas un cambio, contacta a los novios.';
 
-/* Familias con hijos invitados: no ven el aviso "No Niños" (pedido de los novios).
+/* Familias con hijos invitados: en vez de "No Niños" ven "Niños bienvenidos" (pedido de los novios).
    Hay dos "Familia Medina": solo la de 4 pases lleva hijos, y se distingue por los pases del link. */
 const CON_NINOS_ID = [
   '824683f8-9ed1-447d-98a4-9aad18ba1416', /* Porras Medina */
@@ -4717,12 +4717,18 @@ const CON_NINOS_ID = [
   '8bd626ae-663a-4f8d-871d-30b4f3f94b55'  /* Martínez Moreno */
 ];
 const CON_NINOS_NOMBRE = ['familia porras medina', 'familia quevedo flores', 'familia lacombe', 'familia martinez moreno', 'familia moreno'];
+const AVISO_CON_NINOS = '<span class="rsvp-notice-lbl">Aviso especial</span>'
+  + '<p class="rsvp-notice-ttl"><span class="rsvp-notice-script">Niños</span> bienvenidos</p>'
+  + '<p class="rsvp-notice-msg">Sabemos cuánto amas a tus pequeños, y nosotros también. '
+  + 'Con mucho cariño, los niños incluidos en tu invitación son bienvenidos a celebrar esta noche con nosotros.</p>';
 function avisoNinos(nombreLink, pasesLink, id){
   const n = String(nombreLink || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
   const lleva = n === 'familia medina' ? pasesLink >= 3
     : CON_NINOS_NOMBRE.indexOf(n) >= 0 || CON_NINOS_ID.indexOf(id) >= 0;
   const av = document.querySelector('#rsvp .rsvp-notice');
-  if (av) av.style.display = lleva ? 'none' : '';
+  if (!av) return;
+  if (!av._original) av._original = av.innerHTML;
+  av.innerHTML = lleva ? AVISO_CON_NINOS : av._original;
 }
 
 /* Token ?i= del panel: base64url de "nombre|pases|menores" */
